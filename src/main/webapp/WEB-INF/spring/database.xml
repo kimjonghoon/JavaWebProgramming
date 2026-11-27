@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xmlns:mybatis="http://mybatis.org/schema/mybatis-spring"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans 
+		http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://mybatis.org/schema/mybatis-spring
+		http://mybatis.org/schema/mybatis-spring.xsd">
+		
+<mybatis:scan base-package="net.java_school.mapper"/>
+
+<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+	<property name="dataSource" ref="dataSource"/>
+	<property name="databaseIdProvider" ref="databaseIdProvider"/>
+	<property name="configLocation" value="classpath:mybatis-config.xml"/>
+</bean>
+
+<bean id="databaseIdProvider" class="org.apache.ibatis.mapping.VendorDatabaseIdProvider">
+	<property name="properties">
+		<props>
+			<!-- key - JDBC 메타데이터에서 반환하는 DB 제품명 (DatabaseProductName) -->
+			<!-- value - MyBatis XML Mapper에서 databaseId 속성으로 사용할 별칭 -->
+			<prop key="Oracle">oracle</prop>
+			<prop key="MySQL">mysql</prop>
+			<prop key="MariaDB">mysql</prop><!-- MySQL 드라이버를 사용한다면 -->
+			<!-- 
+			<prop key="PostgreSQL">postgres</prop>
+			<prop key="SQL Server">sqlserver</prop>
+			-->
+		</props>
+	</property>
+</bean>
+
+<!-- 중첩된 beans는 부모 beans의 닫는 태그 바로 위에 위치해야 한다  -->
+<!-- Oracle dataSource-->
+<beans profile="oracle,default">
+	<bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<property name="driverClassName" value="oracle.jdbc.driver.OracleDriver"/>
+		<property name="url" value="jdbc:oracle:thin:@localhost:1521:XE"/>
+		<property name="username" value="java"/>
+		<property name="password" value="school"/>
+		<!-- 
+		<property name="maxTotal" value="100"/>
+		<property name="maxWaitMillis" value="1000"/>
+		<property name="poolPreparedStatements" value="true"/>
+		<property name="defaultAutoCommit" value="true"/>
+		<property name="validationQuery" value=" SELECT 1 FROM DUAL"/>
+		-->
+	</bean>
+</beans>
+
+<!-- MySQL dataSource -->
+<beans profile="mysql">    
+	<bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+		<property name="driverClassName" value="com.mysql.cj.jdbc.Driver" />
+		<property name="url" value="jdbc:mysql://localhost:3306/javaskool" />
+		<property name="username" value="java" />
+		<property name="password" value="school" />
+		<!-- 
+		<property name="maxTotal" value="100" />
+		<property name="maxWaitMillis" value="1000" />
+		<property name="poolPreparedStatements" value="true" />
+		<property name="defaultAutoCommit" value="true" />
+		<property name="validationQuery" value="SELECT 1" />
+		-->
+	</bean> 	
+</beans>
+
+</beans>
