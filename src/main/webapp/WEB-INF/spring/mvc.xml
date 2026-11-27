@@ -20,8 +20,7 @@
 <mvc:annotation-driven validator="validator"/>
 
 <context:component-scan base-package="net.java_school.controller,
-	net.java_school.board,
-	net.java_school.user"/>
+	net.java_school.board,net.java_school.user,net.java_school.commons.paging"/>
 
 <mybatis:scan base-package="net.java_school.mapper"/>
 
