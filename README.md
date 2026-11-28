@@ -1,5 +1,5 @@
-SpringBbs
-============
+Java Web Programming Samples
+============================
 
 ## A Bulletin Board Program with 
 * Spring MVC
@@ -178,14 +178,14 @@ SpringBbs
 
 ## Have to do
 ### 1.Modify the **UPLOAD_PATH** in WebContants.java
-(e.g. /var/lib/tomcat10/logs/upload/ => C:\Users\john\data\)
+(e.g. /var/lib/tomcat11/logs/upload/ => C:\Users\john\data\)
 
 On Linux, the following additional work is required.
 
-> sudo chmod u=rwX,g=rwXs,o=rX /var/lib/tomcat10/logs/upload/
+> sudo chmod u=rwX,g=rwXs,o=rX /var/lib/tomcat11/logs/upload/
 
 ### 2.Modify the **fileName** in log4j.xml
-(e.g. /var/lib/tomcat10/logs/A1.log => C:\Users\john\logs\A1.log)
+(e.g. /var/lib/tomcat11/logs/A1.log => C:\Users\john\logs\A1.log)
 > &lt;File name="A1" fileName="**C:\Users\john\logs\A1.log**" append="false"&gt;
 
 On Linux, the following additional work is required.
@@ -210,68 +210,6 @@ Start Tomcat and visit http://localhost:8080
 ### 2.
 if you want use jetty plugin, run $ **mvn clean jetty:run**. 
 
-## Oracle -> MySQL
-
-### 1. applicationContext.xml
-
-Comment out Oracle datasource.
-
-### 3. AdminController.java
-
-	HashMap<String, String> map = new HashMap<String, String>();
-
-	/*
-	//Oralce start
-	Integer startRecord = (page - 1) * numPerPage + 1;
-	Integer endRecord = page * numPerPage;
-	map.put("startRecord", startRecord.toString());
-	map.put("endRecord', endRecrod.toString());
-	//Oracle end
-	*/
-	
-	//MySQL and MariaDB start
-	Integer offset = (page - 1) * numPerPage;
-	Integer rowCount = numPerPage;
-	map.put("offset", offset.toString());
-	map.put("rowCount", rowCount.toString());
-	//MySQL and MariaDB end
-	
-	List<User> list = userService.getAllUser(map);
-
-### 4. list() and view() methods in BbsController.java
-
-	HashMap<String, String> map = new HashMap<String, String>();
-	map.put("boardCd", boardCd);
-	map.put("search", search);
-
-	/*
-	//Oracle start
-	Integer startRecord = (page - 1) * numPerPage + 1;
-	Integer endRecord = page * numPerPage;
-	map.put("start", startRecord.toString());
-	map.put("end", endRecord.toString());
-	//Oracle end
-	*/
-	
-	//MySQL start
-	Integer offset = (page - 1) * numPerPage;
-	Integer rowCount = numPerPage;
-	map.put("offset", offset.toString());
-	map.put("rowCount", rowCount.toString());
-	//MySQL end
-	
-	List<Article> list = boardService.getArticleList(map);
-
-### 5. BoardMapper.xml
-	
-	Comment out the code of <!-- Oracle -->
-	Uncomment the code of <!-- MySQL -->
-	
-### 6. UserMapper.xml
-
-	Comment out the code of <!-- Oracle -->
-	Uncomment the code of <!-- MySQL -->
-	
 ## for Admin Test
 After sign up, add admin role as following.
 
