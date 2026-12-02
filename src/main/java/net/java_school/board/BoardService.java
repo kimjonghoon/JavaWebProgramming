@@ -9,11 +9,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 public interface BoardService {
     //게시판
 
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public Board getBoard(String boardCd);
 
     //게시판 목록
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public List<Board> getBoards();
 
     //게시판 생성
@@ -25,7 +25,7 @@ public interface BoardService {
     public void editBoard(Board board);
 
     //목록
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public List<Article> getArticleList(HashMap<String, String> hashmap);
 
     //총 레코드 수
@@ -48,23 +48,23 @@ public interface BoardService {
     public void removeArticle(@P("article") Article article);
 
     //조회수 증가
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public void increaseHit(Integer articleNo, String ip, String yearMonthDayHour);
 
     //상세보기
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public Article getArticle(int articleNo);
 
     //다음글
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public Article getNextArticle(int articleNo, String boardCd, String search);
 
     //이전글
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public Article getPrevArticle(int articleNo, String boardCd, String search);
 
     //첨부파일 리스트
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public List<AttachFile> getAttachFileList(int articleNo);
 
     //첨부파일 삭제
@@ -84,11 +84,11 @@ public interface BoardService {
     public void removeComment(@P("comment") Comment comment);
 
     //댓글 리스트
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public List<Comment> getCommentList(int articleNo);
 
     //첨부파일 찾기
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public AttachFile getAttachFile(int attachFileNo);
 
     //댓글 찾기
@@ -96,6 +96,6 @@ public interface BoardService {
     public Comment getComment(int commentNo);
 
     //조회수 for 상세보기
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
+    //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
     public int getTotalViews(int articleNo);
 }

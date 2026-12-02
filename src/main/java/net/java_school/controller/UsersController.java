@@ -60,7 +60,11 @@ public class UsersController {
 	}
 
 	@GetMapping("/login")
-	public String login() {
+	public String login(HttpServletRequest request) {
+		String referer = request.getHeader("Referer");
+		if (referer != null && !referer.contains("/users/login")) {
+			request.getSession().setAttribute("prevPage", referer);
+		}
 		return "users/login";
 	}
 

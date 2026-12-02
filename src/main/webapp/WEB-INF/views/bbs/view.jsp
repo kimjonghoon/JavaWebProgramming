@@ -533,7 +533,7 @@ $(document).on('click', '#all-comments', function (e) {
 <div id="content-categories">${boardName }</div>
 
 <div class="view-menu" style="margin-top: 15px;margin-bottom: 5px;">
-    <sec:authorize access="#email == principal.username or hasAuthority('ROLE_ADMIN')">
+    <sec:authorize access="(isAuthenticated() and #email == principal.username) or hasAuthority('ROLE_ADMIN')">
         <div class="fl">
             <button type="button" class="goModify"><spring:message code="modify" /></button>
             <button type="button" class="goDelete"><spring:message code="delete" /></button>
@@ -564,7 +564,7 @@ $(document).on('click', '#all-comments', function (e) {
         <c:forEach var="file" items="${attachFileList }" varStatus="status">
             <div id="attachfile${file.attachFileNo }" class="attach-file">
 		<a href="${file.attachFileNo }" title="${file.filename }" class="download">${file.filename }</a>
-                <sec:authorize access="#email == principal.username or hasRole('ROLE_ADMIN')">
+                <sec:authorize access="(isAuthenticated() and #email == principal.username) or hasRole('ADMIN')">
                 <a href="#" title="${file.attachFileNo }"><spring:message code="delete" /></a>
                 </sec:authorize>
             </div>
@@ -596,7 +596,7 @@ $(document).on('click', '#all-comments', function (e) {
 </div>
 
 <div class="view-menu" style="margin-bottom: 47px;">
-    <sec:authorize access="#email == principal.username or hasRole('ROLE_ADMIN')">
+    <sec:authorize access="(isAuthenticated() and #email == principal.username) or hasRole('ADMIN')">
         <div class="fl">
             <button type="button" class="goModify"><spring:message code="modify" /></button>
             <button type="button" class="goDelete"><spring:message code="delete" /></button>

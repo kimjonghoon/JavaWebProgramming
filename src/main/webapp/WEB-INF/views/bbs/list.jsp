@@ -2,6 +2,7 @@
          pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="sec" uri="http://www.springframework.org/security/tags"%>
 <!DOCTYPE html>
 <html lang="<spring:message code="lang" />">
 <head>
@@ -139,8 +140,10 @@ pageContext.setAttribute("writeDate", df.format((java.util.Date) writeDate));
 
 </div>
 
-<div id="list-menu">
+<div id="list-menu" style="min-height: 20px;">
+	<sec:authorize access="isAuthenticated()">
     <button type="button" id="write-btn"><spring:message code="new.article" /></button>
+	</sec:authorize>
 </div>
 
 <form id="searchForm" method="get">
