@@ -140,7 +140,7 @@ pageContext.setAttribute("writeDate", df.format((java.util.Date) writeDate));
 
 </div>
 
-<div id="list-menu" style="min-height: 20px;">
+<div id="list-menu">
 	<sec:authorize access="isAuthenticated()">
     <button type="button" id="write-btn"><spring:message code="new.article" /></button>
 	</sec:authorize>

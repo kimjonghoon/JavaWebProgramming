@@ -236,6 +236,7 @@
 	}
 	#list-menu {
 		text-align: left;
+		min-height: 25px;
 	}
 	#search {
 		text-align: center;

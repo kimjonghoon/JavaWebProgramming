@@ -7,19 +7,15 @@
     http://www.springframework.org/schema/security
     http://www.springframework.org/schema/security/spring-security.xsd">
 
-<!--
-  <http pattern="/resources/**" security="none"/>
-  <http pattern="/examples/**" security="none"/>
-  <http pattern="/favicon.ico" security="none"/>
--->
   <http>
     <access-denied-handler error-page="/403" />
     <intercept-url pattern="/bbs/admin/**" access="hasRole('ADMIN')"/><!--for test -->
     <intercept-url pattern="/admin/**" access="hasRole('ADMIN')"/>
     <intercept-url pattern="/users/bye_confirm" method="GET" access="permitAll" />
     <intercept-url pattern="/users/welcome" method="GET" access="permitAll" />
-    <intercept-url pattern="/users/signUp" method="GET" access="permitAll" />
     <intercept-url pattern="/users/login" method="GET" access="permitAll" />
+    <intercept-url pattern="/users/signUp" method="GET" access="permitAll" />
+    <intercept-url pattern="/users/signUp" method="POST" access="permitAll" />
     <intercept-url pattern="/users/**" access="authenticated"/>
     <intercept-url pattern="/bbs/**" method="GET" access="permitAll" />
     <intercept-url pattern="/bbs/**" access="authenticated" />
