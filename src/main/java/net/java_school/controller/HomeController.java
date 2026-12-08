@@ -17,4 +17,8 @@ public class HomeController {
 		return "error-403";
 	}
 	
+	@RequestMapping("/403")
+	public String forbidden() {
+		return "403";
+	}
 }
