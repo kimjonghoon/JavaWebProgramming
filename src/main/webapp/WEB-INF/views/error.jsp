@@ -10,25 +10,9 @@
 <meta name="Keywords" content="<spring:message code="error.keys" />" />
 <meta name="Description" content="<spring:message code="error.desc" />" />
 <%@ include file="./inc/common-meta-links-scripts.jsp" %>
-<c:url var="staticUrl" value="/resources"/>
-<script src="${staticUrl}/js/commons.js"></script>
+<script src="<c:url value="/resources/js/commons.js"/>"></script>
 </head>
 <body>
-<%
-Throwable throwable = (Throwable) request.getAttribute("javax.servlet.error.exception");
-Integer statusCode = (Integer) request.getAttribute("javax.servlet.error.status_code");
-String servletName = (String) request.getAttribute("javax.servlet.error.servlet_name");
-
-if (servletName == null) {
-    servletName = "Unknown";
-}
-
-String requestUri = (String) request.getAttribute("javax.servlet.error.request_uri");
-
-if (requestUri == null) {
-    requestUri = "Unknown";
-}
-%>
 <div id="wrap">
 	
 	<div id="header">
@@ -41,27 +25,16 @@ if (requestUri == null) {
 	
 	<div id="container">
 		<div id="content">
-<!-- content begin -->
-<div id="content-categories">Error</div>
+			<div id="content-categories">Error</div>
+			
 <h2>Error</h2>
-<p>
-<spring:message code="error.msg" />
-</p>
-<%
-if(statusCode != null && statusCode != 500){
-    out.write("<h3>Error Details</h3>");
-    out.write("<ul><li>Status Code:" + statusCode + "</li>");
-    out.write("<li>Requested URI:"+requestUri + "</li></ul>");
-}
-if (throwable != null) {
-    out.write("<h3>Exception Details</h3>");
-    out.write("<ul><li>Servlet Name:" + servletName + "</li>");
-    out.write("<li>Exception Name:" + throwable.getClass().getName() + "</li>");
-    out.write("<li>Requested URI:" + requestUri + "</li>");
-    out.write("<li>Exception Message:" + throwable.getMessage() + "</li></ul>");
-}
-%>
-<!-- content end -->
+<p><spring:message code="error.msg" /></p>
+<c:if test="${not empty status}">
+	<h3>${status }</h3>
+	<p>${message }</p>
+	<p>${exception }</p>
+</c:if>
+
 		</div>
 	</div>
 
