@@ -25,11 +25,11 @@ public class HomeController {
 	public String index() {
 		return "index";
 	}
-
+/*
 	@RequestMapping("/403")
 	public String accessDenied(HttpServletResponse response, Model model, Locale locale) {
 		String message = messageSource.getMessage("error.403", null, "Access Denied.", locale);
-		model.addAttribute("status", response.getStatus()); 
+		model.addAttribute("statusCode", response.getStatus()); 
 		model.addAttribute("message", message);
 		return "error";
 	}
@@ -37,33 +37,48 @@ public class HomeController {
 	@RequestMapping("/404")
 	public String notFound(HttpServletResponse response, Model model, Locale locale) {
 		String message = messageSource.getMessage("error.404", null, "Page Not Found.", locale);
-		model.addAttribute("status", response.getStatus()); 
+		model.addAttribute("statusCode", response.getStatus()); 
 		model.addAttribute("message", message);
 		return "error";
 	}
 
 	@RequestMapping("/500")
 	public String internalServerError(HttpServletResponse response, Model model) {
-		model.addAttribute("status", response.getStatus()); 
+		model.addAttribute("statusCode", response.getStatus()); 
 		model.addAttribute("message", "Internal Server Error.");
 		return "error";
 	}
-	
+*/	
 	@RequestMapping("/error")
-	public String handleThrowable(HttpServletRequest request, Model model) {
-		// 1. 서블릿 컨테이너가 담아준 상태 코드 꺼내기 (없으면 기본 500)
+	public String handleThrowable(HttpServletRequest request, HttpServletResponse response, Model model, Locale locale) {
+		// 서블릿 컨테이너가 담아준 상태 코드 꺼내기 (없으면 기본 500)
 		Object statusObj = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-		int status = (statusObj != null) ? Integer.parseInt(statusObj.toString()) : 500;
+		int statusCode;
+		if (statusObj instanceof Integer code) {
+		    // 1. web.xml 에러 페이지 포워딩으로 들어온 경우 (404, 500 등)
+		    statusCode = code;
+		} else if (response.getStatus() != HttpServletResponse.SC_OK) {
+		    // 2. Spring Security accessDeniedPage("/error") 등 직접 포워딩으로 들어온 경우 (403)
+		    statusCode = response.getStatus();
+		} else {
+		    // 3. 그 외 직접 /error URL로 접근했거나 상태 코드가 200인 경우
+		    statusCode = 500;
+		}
+		// 메시지 세팅
+		String message = null;
+		if (statusCode == 403) {
+			message = messageSource.getMessage("error.403", null, "Access Denied.", locale);
+		} else if (statusCode == 404) {
+			message = messageSource.getMessage("error.404", null, "Page Not Found.", locale);
+		} else {
+			// 실제 발생한 예외(Throwable) 객체 꺼내기 (로그 기록이나 디버깅용)
+			Throwable throwable = (Throwable) request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
+			message = (throwable != null) ? throwable.getMessage() : "";
+		}
+		model.addAttribute("statusCode", statusCode);
+		model.addAttribute("message", message);
 		
-		// 2. 실제 발생한 예외(Throwable) 객체 꺼내기 (로그 기록이나 디버깅용)
-		Throwable throwable = (Throwable) request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
-		String exceptionMessage = (throwable != null) ? throwable.getMessage() : "";
-		
-		model.addAttribute("status", status);
-		model.addAttribute("message", "An unexpected error occurred.");
-		model.addAttribute("exception", exceptionMessage); // 필요 시 화면에 노출 (운영 환경에서는 보안상 숨김 권장)
-		
-		return "error/errorPage";
+		return "error";
 	}
 
 }

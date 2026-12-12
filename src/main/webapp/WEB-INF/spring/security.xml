@@ -9,7 +9,7 @@
     http://www.springframework.org/schema/security/spring-security.xsd">
 
 	<http>
-		<access-denied-handler error-page="/403" />
+		<access-denied-handler error-page="/error" />
 		<intercept-url pattern="/bbs/admin/**" access="hasRole('ADMIN')" /><!--for test -->
 		<intercept-url pattern="/admin/**" access="hasRole('ADMIN')" />
 		<intercept-url pattern="/users/bye_confirm" method="GET" access="permitAll" />
