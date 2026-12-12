@@ -30,15 +30,8 @@
 <h2>Error</h2>
 <p><spring:message code="error.msg" /></p>
 
-<c:if test="${not empty statusCode}">
-	<h3>${statusCode }</h3>
-	<p>${message }</p>
-</c:if>
-
-<c:if test="${not empty exception}">
-	<p>${exception.message }</p>
-	<p>${exception['class'].name }</p>
-</c:if>
+<h3>${statusCode }</h3>
+<p>${message }</p>
 
 		</div>
 	</div>
