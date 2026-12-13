@@ -1,0 +1,60 @@
+<div class="last-modified">Last Modified <span id="last-modified">2026-10-27</span></div>
+
+<h1 id="title">RedirectAttributes</h1>
+
+<div id="keywords" style="display: none">
+Redirect,RedirectAttributes,addAttribute(),Multibyte Character,Percent Encoding,UTF-8,
+</div>
+
+<p id="description">
+In the Spring Framework, RedirectAttributes is an interface designed to securely pass data between controllers during a redirect operation.
+This post focuses on the RedirectAttributes.addAttribute() method, 
+which appends data to the target URL as query parameters (?name=value).  
+</p>
+
+<h6 class="src">Before</h6>
+<pre class="prettyprint">
+@DeleteMapping("/{boardCd}/{articleNo}")
+public String deleteArticle(
+		@PathVariable(name="boardCd") String boardCd,
+		@PathVariable(name="articleNo") Integer articleNo,
+		@RequestParam(name="page") Integer page,
+		@RequestParam(name="search") String search) throws Exception {
+
+	Article article = boardService.getArticle(articleNo);
+	boardService.removeArticle(article);
+
+	<strong>search = java.net.URLEncoder.encode(search, "UTF-8");</strong>
+	
+	<strong>return "redirect:/bbs/" + boardCd + "?page=" + page + "&amp;search=" + search;</strong>
+}
+</pre>
+
+<p>
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+</p>
+
+<h6 class="src">After</h6>
+<pre class="prettyprint">
+@DeleteMapping("/{boardCd}/{articleNo}")
+public String deleteArticle(
+		@PathVariable(name="boardCd") String boardCd,
+		@PathVariable(name="articleNo") Integer articleNo,
+		@RequestParam(name="page") Integer page,
+		@RequestParam(name="search") String search,
+		<strong>RedirectAttributes redirectAttributes</strong>) throws Exception {
+
+	Article article = boardService.getArticle(articleNo);
+	boardService.removeArticle(article);
+
+	<strong>redirectAttributes.addAttribute("page", page);</strong>
+	<strong>redirectAttributes.addAttribute("search", search);</strong>
+
+	<strong>return "redirect:/bbs/" + boardCd;</strong>
+}
+</pre>
+
+<p>
+When handling parameter values that contain multibyte characters, 
+the RedirectAttributes.addAttribute() method automatically applies URL encoding (Percent-Encoding).
+</p>

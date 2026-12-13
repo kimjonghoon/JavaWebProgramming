@@ -8,3 +8,12 @@ function selectRange(obj) {
         range.select();
     }
 }
+function formatTargetDate(selector, locale, style) {
+	$(selector).text(function() {
+		const rawDate = $(this).text().trim();
+		if (!rawDate) return;
+		const dateObj = new Date(rawDate);
+		const formattedDate = new Intl.DateTimeFormat(locale, {dateStyle:style}).format(dateObj);
+		return formattedDate;
+	});
+}

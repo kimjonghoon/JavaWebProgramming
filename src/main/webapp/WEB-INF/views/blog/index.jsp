@@ -47,7 +47,7 @@
 </article>
 <script>
 // 1. 외부 매핑된 폴더 안의 posts.json 파일을 직접 요청
-fetch('/docs/posts.json')
+fetch('/resources/docs/posts.json')
 	.then(response => {
 		if (!response.ok) throw new Error('목록을 불러오지 못했습니다.');
 		return response.json();

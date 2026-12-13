@@ -1,0 +1,385 @@
+<div class="last-modified">Last Modified <span id="last-modified">2026-10-26</span></div>
+
+<h1 id="title">JSTL Core Examples</h1>
+
+<div id="keywords" style="display: none">
+forEach,if,out,catch,empty,choose,when,otherwise,varStatus,last,first,items,var,begin,end,test,gt,lt,ge,le,pageContext,setAttribute
+</div>
+
+<p id="description">
+This post is designed to practice JSTL core tags, including forEach, if, choose, and catch.
+</p>
+
+<pre class="prettyprint">
+&lt;%@ page language="java" contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8"%&gt;
+<strong>&lt;%@ page import="java.util.List"%&gt;</strong>
+<strong>&lt;%@ taglib prefix="c" uri="jakarta.tags.core"%&gt;</strong>
+
+</pre>
+
+<pre class="prettyprint">
+List&lt;String&gt; fruits = List.of("Apple", "Banana", "Cherry", "Durian", "Elderberry", "Feijoa", "Grape");
+pageContext.setAttribute("fruits", fruits);
+</pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="fruit" items="${fruits}"&gt;
+  ${fruit}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Apple Banana Cherry Durian Elderberry Feijoa Grape
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach items="${fruits}" varStatus="status"&gt;
+  ${status.current}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Apple Banana Cherry Durian Elderberry Feijoa Grape
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="num" begin="1" end="10"&gt;
+  ${num}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1 2 3 4 5 6 7 8 9 10
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach begin="1" end="10" varStatus="status"&gt;
+  ${status.current}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1 2 3 4 5 6 7 8 9 10
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach begin="1" end="10" step="2" varStatus="status"&gt;
+  ${status.current}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1 3 5 7 9
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach begin="1" end="10" step="3" varStatus="status"&gt;
+  ${status.current}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1 4 7 10
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="fruit" items="${fruits}" step="2"&gt;
+  ${fruit}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Apple Cherry Elderberry Grape 
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="fruit" items="${fruits}" step="2" begin="1" end="5"&gt;
+  ${fruit}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Banana Durian Feijoa
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="fruit" items="${fruits}" step="2" begin="1" end="5" varStatus="status"&gt;
+  ${status.index} : ${fruit}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1 : Banana 3 : Durian 5 : Feijoa 
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="fruit" items="${fruits}" step="2" begin="1" end="5" varStatus="status"&gt;
+  ${status.count} : ${fruit}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1 : Banana 2 : Durian 3 : Feijoa
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="num" begin="3" end="1"&gt;
+  ${num}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result"></strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="fruit" items="${fruits}" varStatus="status"&gt;
+  ${status.last}:${fruit}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">false:Apple false:Banana false:Cherry false:Durian false:Elderberry false:Feijoa true:Grape 
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach items="${fruits}" varStatus="status"&gt;
+  &lt;c:if test="${status.count % 2 == 0}"&gt;
+    ${status.count}:${status.current}
+  &lt;/c:if&gt;
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">2:Banana 4:Durian 6:Feijoa
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;%
+double height = 1.657;
+double weight = 70.8;
+double myBMI = weight / (height * height);
+pageContext.setAttribute("bmi", myBMI);
+%&gt;
+&lt;c:out value="${bmi}"/&gt;&lt;br /&gt;
+&lt;c:if test="${bmi ge 30}"&gt;Obesity&lt;/c:if&gt;
+&lt;c:if test="${bmi lt 30}"&gt;Not Obesity&lt;/c:if&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">25.786253086246635
+Not Obesity
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:out value="${bmi ge 30 ? 'Obesity' : 'Not Obesity'}"/&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Not Obesity
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:choose&gt;
+	&lt;c:when test="${bmi ge 30}"&gt;
+	Obesity
+	&lt;/c:when&gt;
+	&lt;c:otherwise&gt;
+	Not Obesity
+	&lt;/c:otherwise&gt;
+&lt;/c:choose&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Not Obesity
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:choose&gt;
+  &lt;c:when test="${bmi lt 18.5 }"&gt;
+    Underweight
+  &lt;/c:when&gt;
+  &lt;c:when test="${bmi ge 18.5 and bmi le 25}"&gt;
+    Healthy Weight
+  &lt;/c:when&gt;
+  &lt;c:when test="${bmi gt 25 and bmi le 30}"&gt;
+    Overweight
+  &lt;/c:when&gt;
+  &lt;c:when test="${bmi gt 30 and bmi le 35}"&gt;
+    Class 1 Obesity
+  &lt;/c:when&gt;
+  &lt;c:when test="${bmi gt 35 and bmi le 40}"&gt;
+    Class 2 Obesity
+  &lt;/c:when&gt;
+  &lt;c:when test="${bmi gt 40}"&gt;
+    Class 3 / Severse Obesity
+  &lt;/c:when&gt;
+&lt;/c:choose&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Overweight
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;%!
+public class Person {
+	private String name;
+	private int age;
+	
+	public Person() {}
+	
+	public Person(String name, int age) {
+		this.name = name;
+		this.age = age;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public int getAge() {
+		return age;
+	}
+	public void setAge(int age) {
+		this.age = age;
+	}
+}
+%&gt;
+&lt;%
+Person dua = new Person("Dua Lipa",31);
+pageContext.setAttribute("dua", dua);
+%&gt;
+</pre>
+
+<pre class="prettyprint">
+&lt;c:if test="${not empty dua}"&gt;Hi, ${dua.name}!&lt;/c:if&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Hi, Dua Lipa! 
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;%
+java.util.Map&lt;String,Person&gt; celebList = new java.util.HashMap&lt;&gt;();
+pageContext.setAttribute("celebList",celebList);
+%&gt;
+&lt;c:if test="${empty celebList}"&gt;Empty celeblist&lt;/c:if&gt;
+&lt;c:if test="${not empty celebList}"&gt;Not empty celeblist&lt;/c:if&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Empty celeblist
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;%
+celebList.put("dua",dua);
+%&gt;
+&lt;c:if test="${empty celebList}"&gt;Empty celebList&lt;/c:if&gt;
+&lt;c:if test="${not empty celebList}"&gt;Not empty celeblist&lt;/c:if&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">Not empty celeblist
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:forEach var="entry" items="${celebList}"&gt;
+	${entry.key} : ${entry.value.name}
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">dua : Dua Lipa
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;%
+Person rogerFederer = new Person("Roger Federer",45);
+celebList.put("roger-federer",rogerFederer);
+%&gt;
+&lt;c:forEach var="entry" items="${celebList}"&gt;
+	${entry.key} : ${entry.value.name}&lt;br /&gt;
+&lt;/c:forEach&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">dua : Dua Lipa
+roger-federer : Roger Federer
+</strong></pre>
+
+<p>
+If the data type of value is a Person object, ${entry.value} prints the class name and hash code. Therefore, to print the name of the Person object, append the field name of the Person object after .value, like ${entry.value.name}.
+</p>
+
+<p>
+Use the [] operator to access elements in an array or collection (e.g., ${list[0]} or ${array[0]}).<br />
+For maps, you can access a value by placing its key inside square brackets, such as ${map['key']}.<br />
+Alternatively, the . (dot) operator can be used instead of the [] operator—for example, ${userMap.name} can replace ${userMap['name']}.<br />
+Note that using the dot operator comes with a constraint: the map key must not contain any special characters.
+</p>
+
+<pre class="prettyprint">
+${celebList['dua'].name}
+</pre>
+
+<pre class="browser"><strong class="browser-result">Dua Lipa 
+</strong></pre>
+
+<pre class="prettyprint">
+${celebList.dua.name}
+</pre>
+
+<pre class="browser"><strong class="browser-result">Dua Lipa 
+</strong></pre>
+
+<pre class="prettyprint">
+${celebList['roger-federer'].name}
+</pre>
+
+<pre class="browser"><strong class="browser-result">Roger Federer
+</strong></pre>
+
+<pre class="prettyprint">
+${celebList.roger-federer.name}
+</pre>
+
+<pre class="browser"><strong class="browser-result">0
+</strong></pre>
+
+<p>
+Because the key roger-federer contains a hyphen (-), you cannot use the dot (.) operator to access its value.
+</p>
+
+<p>
+For map keys, it is recommended to use camelCase or snake_case, consisting only of alphanumeric characters and underscores (_) while avoiding spaces.
+</p>
+
+<p>
+The &lt;c:catch&gt; tag handles exceptions similarly to a try-catch block in Java.
+</p>
+
+<p>
+If an exception occurs during the execution of the code within the tag, 
+&lt;c:catch&gt; captures the error and saves it into a designated variable, 
+allowing the remaining code to execute normally.
+This allows for conditional error handling,
+such as displaying a warning or informational message only when an error is caught.
+</p>
+
+<pre class="prettyprint">
+&lt;c:catch var="error"&gt;
+1.Start&lt;br /&gt;
+&lt;% 
+int result = 10 / 0;
+pageContext.setAttribute("result",result); 
+%&gt;
+2.Result: &lt;c:out value="${result}"/&gt;&lt;br /&gt; 
+&lt;/c:catch&gt;
+&lt;c:if test="${not empty error}"&gt;
+3.Error Message: ${error}&lt;br /&gt;
+&lt;/c:if&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1.Start
+3.Error Message: java.lang.ArithmeticException: / by zero
+</strong></pre>
+
+<pre class="prettyprint">
+&lt;c:catch var="errorMsg"&gt;
+1.Start&lt;br /&gt;
+&lt;% 
+int result1 = 10 / 1; 
+pageContext.setAttribute("result1",result1); 
+%&gt; 
+2.Result: &lt;c:out value="${result1}"/&gt;&lt;br /&gt;
+&lt;/c:catch&gt;
+&lt;c:if test="${not empty errorMsg}"&gt;
+3.Error Message: ${errorMsg}&lt;br /&gt;
+&lt;/c:if&gt;
+</pre>
+
+<pre class="browser"><strong class="browser-result">1.Start
+2.Result: 10
+</strong></pre>

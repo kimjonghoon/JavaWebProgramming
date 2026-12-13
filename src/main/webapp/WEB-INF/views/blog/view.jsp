@@ -21,7 +21,7 @@ $(document).ready(function() {
 		if ("${lang}" === "en") slug = slug + "_en";
 		const filename = slug + ".html";
     		// $.get() 메서드를 사용해 html 파일을 가져옵니다.
-		$.get('/docs/' + filename)
+		$.get('/resources/docs/' + filename)
 			.done(function(htmlData) {
 				// 성공 시 #content-area에 HTML 삽입
 				$('#content-area').html(htmlData);
@@ -48,6 +48,10 @@ $(document).ready(function() {
 				}
 				const description = $(htmlData).find('#description').text();
 				$('meta[name="Description"]').attr('content',description);
+				//last modified formatted date
+				const lang = document.documentElement.lang;
+				const locale = (lang == "ko") ? 'ko-KR' : 'en-US';
+				formatTargetDate('#last-modified',locale,'medium');				
 			})
 			.fail(function() {
 				// 실패 시 에러 메시지 출력
@@ -56,7 +60,6 @@ $(document).ready(function() {
 	} else {
 		$('#content-area').html('<p>잘못된 접근입니다.</p>');
 	}
-
 });
 </script>
 <style>
@@ -87,30 +90,6 @@ $(document).ready(function() {
 
 <div id="content-area"></div>
 
-<script>
-// 서블릿에서 request.setAttribute()로 보낸 값을 자바스크립트 변수에 주입
-// 예: const filename = "how-to-install-java.html";
-/*
-const slug = "${slug}";
-
-if (slug) {
-	const filename = slug + ".html";
-	fetch('/docs/' + filename)
-		.then(response => {
-			if (!response.ok) throw new Error('글을 불러오는데 실패했습니다.');
-			return response.text();
-		})
-		.then(htmlData => {
-			document.getElementById('content-area').innerHTML = htmlData;
-		})
-		.catch(error => {
-			document.getElementById('content-area').innerHTML = `<p style="color:red;">\${error.message}</p>`;
-		});
-} else {
-    document.getElementById('content-area').innerHTML = '<p>잘못된 접근입니다.</p>';
-}
-*/
-</script>
 		</div>
 	</div>
 

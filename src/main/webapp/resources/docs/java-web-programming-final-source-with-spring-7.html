@@ -1,0 +1,517 @@
+<div class="last-modified">Last Modified <span id="last-modified">2026-11-17</span></div>
+
+<h1 id="title">자바 웹 프로그래밍 최종 소스를 스프링 7에서 테스트</h1>
+
+<div id="keywords" style="display: none">
+Spring 7, Spring Security 7,Jackson 2, Jackson 3, Spring XML Configuration, Spring Java Configuration, 
+</div>
+
+<p id="description">
+Spring 7은 XML 설정을 더는 지원하지 않는다. 
+이 글은 Spring 6과 Spring Security 6에서 돌려본 예제를 Spring 7과 Spring Security 7에서 돌아가도록,
+XML 설정을 자바 설정으로 바꾸는 과정을 다룬다.
+</p>
+
+<h3>[Before] 스프링 6, 스프링 시큐리티 6 XML 설정</h3>
+
+<h6 class="src">/WEB-INF/spring/mvc.xml</h6>
+<pre class="prettyprint">
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;beans xmlns="http://www.springframework.org/schema/beans"
+  xmlns:mvc="http://www.springframework.org/schema/mvc" 
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+  xmlns:context="http://www.springframework.org/schema/context"
+  xmlns:mybatis="http://mybatis.org/schema/mybatis-spring"
+  xsi:schemaLocation="http://www.springframework.org/schema/beans 
+    http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/mvc
+    http://www.springframework.org/schema/mvc/spring-mvc.xsd
+    http://www.springframework.org/schema/context
+    http://www.springframework.org/schema/context/spring-context.xsd
+    http://mybatis.org/schema/mybatis-spring
+    http://mybatis.org/schema/mybatis-spring.xsd"&gt;
+    
+ &lt;mvc:resources mapping="/resources/**" location="/resources/"/&gt;
+ &lt;mvc:resources mapping="/examples/**" location="/examples/"/&gt;
+ &lt;mvc:resources mapping="/favicon.ico" location="/"/&gt;
+
+ &lt;mvc:annotation-driven validator="validator"/&gt;
+
+ &lt;context:component-scan base-package="net.java_school.controller,
+  net.java_school.board,
+  net.java_school.user"/&gt;
+
+ &lt;mybatis:scan base-package="net.java_school.mapper"/&gt;
+
+ &lt;bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver"&gt;
+  &lt;property name="defaultErrorView" value="error"/&gt;
+ &lt;/bean&gt;
+
+ &lt;!-- Oracle datasource--&gt;
+ &lt;bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close"&gt;
+  &lt;property name="driverClassName" value="oracle.jdbc.driver.OracleDriver"/&gt;
+  &lt;property name="url" value="jdbc:oracle:thin:@localhost:1521:XE"/&gt;
+  &lt;property name="username" value="java"/&gt;
+  &lt;property name="password" value="school"/&gt;
+  &lt;property name="maxTotal" value="100"/&gt;
+  &lt;property name="maxWaitMillis" value="1000"/&gt;
+  &lt;property name="poolPreparedStatements" value="true"/&gt;
+  &lt;property name="defaultAutoCommit" value="true"/&gt;
+  &lt;property name="validationQuery" value=" SELECT 1 FROM DUAL"/&gt;
+ &lt;/bean&gt;
+
+ &lt;!-- MySQL datasource --&gt;
+ &lt;!--    
+ &lt;bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close"&gt;
+  &lt;property name="driverClassName" value="com.mysql.jdbc.Driver" /&gt;
+  &lt;property name="url" value="jdbc:mysql://localhost:3306/javaskool" /&gt;
+  &lt;property name="username" value="java" /&gt;
+  &lt;property name="password" value="school" /&gt;
+  &lt;property name="maxTotal" value="100" /&gt;
+  &lt;property name="maxWaitMillis" value="1000" /&gt;
+  &lt;property name="poolPreparedStatements" value="true" /&gt;
+  &lt;property name="defaultAutoCommit" value="true" /&gt;
+  &lt;property name="validationQuery" value="SELECT 1" /&gt;
+ &lt;/bean&gt;   
+ --&gt;
+
+ &lt;bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean"&gt;
+  &lt;property name="dataSource" ref="dataSource"/&gt;
+  &lt;property name="configLocation" value="classpath:mybatis-config.xml"/&gt;
+ &lt;/bean&gt;
+
+ &lt;mvc:interceptors&gt;
+  &lt;bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor"&gt;
+    &lt;property name="paramName" value="lang"/&gt;
+  &lt;/bean&gt;
+ &lt;/mvc:interceptors&gt;
+
+ &lt;bean id="internalResourceViewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver"&gt;
+  &lt;property name="viewClass" value="org.springframework.web.servlet.view.JstlView"/&gt;
+  &lt;property name="prefix" value="/WEB-INF/views/"/&gt;
+  &lt;property name="suffix" value=".jsp"/&gt;
+ &lt;/bean&gt;
+
+ &lt;bean id="messageSource" class="org.springframework.context.support.ReloadableResourceBundleMessageSource"&gt;
+  &lt;property name="basename" value="WEB-INF/messages"/&gt;
+  &lt;property name="defaultEncoding" value="UTF-8"/&gt;
+  &lt;property name="cacheSeconds" value="10"/&gt;
+  &lt;property name="fallbackToSystemLocale" value="false"/&gt;
+ &lt;/bean&gt;
+
+ &lt;bean id="localeResolver" class="org.springframework.web.servlet.i18n.SessionLocaleResolver"&gt;
+  &lt;property name="defaultLocale" value="ko"/&gt;
+ &lt;/bean&gt;
+
+ &lt;bean id="validator" class="org.springframework.validation.beanvalidation.LocalValidatorFactoryBean"&gt;
+  &lt;property name="validationMessageSource" ref="messageSource"/&gt;
+ &lt;/bean&gt;
+
+ &lt;bean id="multipartResolver" class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/&gt;
+
+&lt;/beans&gt;
+</pre>
+
+<h6 class="src">/WEB-INF/spring/security.xml</h6>
+<pre class="prettyprint">
+&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;beans:beans xmlns="http://www.springframework.org/schema/security"
+ xmlns:beans="http://www.springframework.org/schema/beans"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:schemaLocation="http://www.springframework.org/schema/beans
+  http://www.springframework.org/schema/beans/spring-beans.xsd
+  http://www.springframework.org/schema/security
+  http://www.springframework.org/schema/security/spring-security.xsd"&gt;
+
+ &lt;!--
+ &lt;http pattern="/resources/**" security="none"/&gt;
+ &lt;http pattern="/examples/**" security="none"/&gt;
+ &lt;http pattern="/favicon.ico" security="none"/&gt;
+ --&gt;
+
+ &lt;http&gt;
+  &lt;access-denied-handler error-page="/403" /&gt;
+  &lt;intercept-url pattern="/users/bye_confirm" access="permitAll" /&gt;
+  &lt;intercept-url pattern="/users/welcome" access="permitAll" /&gt;
+  &lt;intercept-url pattern="/users/signUp" access="permitAll" /&gt;
+  &lt;intercept-url pattern="/users/login" access="permitAll" /&gt;
+  &lt;intercept-url pattern="/admin/**" access="hasRole('ADMIN')"/&gt;
+  &lt;intercept-url pattern="/users/**" access="hasAnyRole('ADMIN','USER')"/&gt;
+  &lt;intercept-url pattern="/bbs/**" access="hasAnyRole('ADMIN','USER')" /&gt;
+  &lt;intercept-url pattern="/**" access="permitAll" /&gt;
+  
+  &lt;form-login login-page="/users/login" 
+   authentication-failure-url="/users/login?error=1" 
+   default-target-url="/bbs/chat?page=1" /&gt;
+  
+  &lt;logout logout-success-url="/users/login" invalidate-session="true" /&gt;
+
+  &lt;session-management&gt;
+   &lt;concurrency-control max-sessions="1"
+    error-if-maximum-exceeded="true" /&gt;
+  &lt;/session-management&gt;
+ &lt;/http&gt;
+
+ &lt;method-security /&gt;
+ 
+ &lt;beans:bean id="passwordEncoder" class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder" /&gt;
+
+ &lt;beans:bean id="webexpressionHandler" 
+  class="org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler" /&gt; 
+
+ &lt;authentication-manager&gt;
+  &lt;authentication-provider&gt;
+   &lt;jdbc-user-service 
+    data-source-ref="dataSource"
+    users-by-username-query="SELECT email as username,passwd as password,1 as enabled 
+     FROM member WHERE email = ?"
+    authorities-by-username-query="SELECT email as username,authority 
+     FROM authorities WHERE email = ?" /&gt;
+  &lt;/authentication-provider&gt;
+ &lt;/authentication-manager&gt;
+
+&lt;/beans:beans&gt;
+</pre>
+
+<h3>[After] 스프링 7, 스프링 시큐리티 7 자바 설정</h3>
+
+<p>
+RedirectAttributes를 적용하려면 다음 임포트 문이 필요하다.<br />
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+</p>
+
+<pre class="prettyprint">
+package net.java_school.config;
+
+import java.util.Locale;
+import java.util.Properties;
+
+import org.springframework.context.MessageSource;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.validation.Validator;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+import org.springframework.web.multipart.MultipartResolver;
+import org.springframework.web.multipart.support.StandardServletMultipartResolver;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewResolverRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.handler.SimpleMappingExceptionResolver;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.view.InternalResourceViewResolver;
+
+@Configuration
+@EnableWebMvc
+@ComponentScan({
+  "net.java_school.controller",
+  "net.java_school.board",
+  "net.java_school.user"
+})
+public class MvcConfig implements WebMvcConfigurer {
+  
+  @Override
+  public void configureViewResolvers(ViewResolverRegistry registry) {
+    InternalResourceViewResolver resolver = new InternalResourceViewResolver();
+    resolver.setPrefix("/WEB-INF/views/");
+    resolver.setSuffix(".jsp");
+    registry.viewResolver(resolver);
+  }
+  
+  @Bean
+  public MessageSource messageSource() {
+    ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
+    messageSource.setBasename("WEB-INF/messages");
+    messageSource.setDefaultEncoding("UTF-8");
+    messageSource.setCacheSeconds(10);
+    messageSource.setFallbackToSystemLocale(false);
+    return messageSource;
+  }
+  @Bean
+  public LocalValidatorFactoryBean validator() {
+    LocalValidatorFactoryBean factoryBean = new LocalValidatorFactoryBean();
+    factoryBean.setValidationMessageSource(messageSource());
+    return factoryBean;
+  }
+  
+  @Override
+  public Validator getValidator() {
+    return validator();
+  }
+  
+  @Override
+  public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    registry.addResourceHandler("/resources/**").addResourceLocations("/resources/");
+    registry.addResourceHandler("/examples/**").addResourceLocations("/examples/");
+    registry.addResourceHandler("/favicon.ico").addResourceLocations("/");
+  }
+  
+  @Bean
+  public LocaleChangeInterceptor localeChangeInterceptor() {
+    LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
+    interceptor.setParamName("lang");
+    return interceptor;
+  }
+
+  @Override
+  public void addInterceptors(InterceptorRegistry registry) {
+    registry.addInterceptor(localeChangeInterceptor());
+  }
+  
+  @Bean
+  public LocaleResolver localeResolver() {
+    SessionLocaleResolver localeResolver = new SessionLocaleResolver();
+    localeResolver.setDefaultLocale(Locale.KOREAN);
+    return localeResolver;
+  }
+  
+  @Bean
+  public MultipartResolver multipartResolver() {
+    return new StandardServletMultipartResolver();
+  }
+
+  @Bean
+  public SimpleMappingExceptionResolver exceptionMappingResolver() {
+    SimpleMappingExceptionResolver resolver = new SimpleMappingExceptionResolver();
+    
+    Properties mappings = new Properties();
+    //test
+    mappings.put("net.java_school.exception.AuthenticationException", "error");
+    
+    resolver.setExceptionMappings(mappings);
+     resolver.setDefaultErrorView("error");
+     
+     return resolver;
+  }
+}
+</pre>
+
+<pre class="prettyprint">
+package net.java_school.config;
+
+import java.time.Duration;
+
+import javax.sql.DataSource;
+
+import org.apache.commons.dbcp2.BasicDataSource;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.mybatis.spring.SqlSessionFactoryBean;
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+
+@Configurable
+@MapperScan(basePackages = "net.java_school.mapper")
+public class DataConfig {
+  
+  private final ApplicationContext applicationContext;
+  
+  public DataConfig(ApplicationContext applicationContext) {
+    this.applicationContext = applicationContext;
+  }
+  
+  @Bean(destroyMethod = "close")
+  public DataSource dataSource() {
+    BasicDataSource dataSource = new BasicDataSource();
+    dataSource.setDriverClassName("oracle.jdbc.driver.OracleDriver");
+    dataSource.setUrl("jdbc:oracle:thin:@localhost:1521:XE");
+    dataSource.setUsername("java");
+    dataSource.setPassword("school");
+    
+    dataSource.setMaxTotal(100);
+    dataSource.setMaxWait(Duration.ofMillis(1000));
+    dataSource.setPoolPreparedStatements(true);
+    dataSource.setDefaultAutoCommit(true);
+    dataSource.setValidationQuery("SELECT 1 FROM DUAL");
+    
+    return dataSource;
+  }
+  
+  @Bean
+  public SqlSessionFactory sqlSessionFactory() throws Exception {
+    SqlSessionFactoryBean factoryBean = new SqlSessionFactoryBean();
+    factoryBean.setDataSource(dataSource());
+    factoryBean.setConfigLocation(applicationContext.getResource("classpath:mybatis-config.xml"));
+    return factoryBean.getObject();
+  }
+}
+</pre>
+
+<pre class="prettyprint">
+package net.java_school.config;
+
+import jakarta.servlet.Filter;
+import jakarta.servlet.MultipartConfigElement;
+import jakarta.servlet.ServletRegistration.Dynamic;
+
+import org.springframework.web.filter.HiddenHttpMethodFilter;
+import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
+
+public class MvcWebApplicationInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
+
+  @Override
+  protected Class&lt;?&gt;[] getRootConfigClasses() {
+    return null;
+  }
+
+  @Override
+  protected Class&lt;?&gt;[] getServletConfigClasses() {
+    return new Class[] {SecurityConfig.class, MvcConfig.class, DataConfig.class};
+  }
+
+  @Override
+  protected String[] getServletMappings() {
+    return new String[] { "/" };
+  }
+
+  @Override
+  protected Filter[] getServletFilters() {
+    return new Filter[] { new HiddenHttpMethodFilter() };
+  }
+
+  @Override
+  protected void customizeRegistration(Dynamic registration) {
+    long maxFileSize = 1048576;
+    long maxRequestSize = 1048576;
+    int fileSizeThreshold = 524288;
+    MultipartConfigElement multipartConfigElement = 
+        new MultipartConfigElement(null, maxFileSize, maxRequestSize, fileSizeThreshold);
+    registration.setMultipartConfig(multipartConfigElement);
+    super.customizeRegistration(registration);
+  }
+}
+</pre>
+
+<pre class="prettyprint">
+package net.java_school.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
+
+import net.java_school.exception.MyAccessDeniedHandler;
+
+import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.jdbc.JdbcDaoImpl;
+
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+  
+  @Autowired
+  private DataSource dataSource;
+  
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
+  
+  @Bean
+  public UserDetailsService userDetailsService() {
+    JdbcDaoImpl jdbcDao = new JdbcDaoImpl();
+    jdbcDao.setDataSource(dataSource);
+    jdbcDao.setUsersByUsernameQuery("SELECT email as username, passwd as password, 1 as enabled FROM member WHERE email = ?");
+    jdbcDao.setAuthoritiesByUsernameQuery("SELECT email as username, authority FROM authorities WHERE email = ?");
+    return jdbcDao;
+  }
+
+  @Bean
+  public AccessDeniedHandler accessDeniedHandler() {
+    return new MyAccessDeniedHandler();
+  }
+
+  @Bean
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http
+      .authorizeHttpRequests(authorize -&gt; authorize
+        .requestMatchers(HttpMethod.DELETE, "/bbs/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.PATCH, "/bbs/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.PUT, "/bbs/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.POST, "/bbs/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.GET, "/bbs/admin/**").hasRole("ADMIN")          
+        .requestMatchers(HttpMethod.GET, "/users/bye_confirm").permitAll()
+        .requestMatchers(HttpMethod.GET, "/users/login").permitAll()
+        .requestMatchers(HttpMethod.GET, "/users/welcome").permitAll()
+        .requestMatchers(HttpMethod.POST, "/users/signUp").permitAll()
+        .requestMatchers(HttpMethod.GET, "/users/signUp").permitAll()
+        .requestMatchers(HttpMethod.DELETE, "/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.PATCH, "/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.PUT, "/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.POST, "/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.GET, "/admin/**").hasRole("ADMIN")
+        .requestMatchers(HttpMethod.DELETE, "/users/**").authenticated()
+        .requestMatchers(HttpMethod.PATCH, "/users/**").authenticated()
+        .requestMatchers(HttpMethod.PUT, "/users/**").authenticated()
+        .requestMatchers(HttpMethod.POST, "/users/**").authenticated()
+        .requestMatchers(HttpMethod.GET, "/users/**").authenticated()
+        .requestMatchers(HttpMethod.DELETE, "/bbs/**").authenticated()
+        .requestMatchers(HttpMethod.PATCH, "/bbs/**").authenticated()
+        .requestMatchers(HttpMethod.PUT, "/bbs/**").authenticated()
+        .requestMatchers(HttpMethod.POST, "/bbs/**").authenticated()
+        .requestMatchers(HttpMethod.GET, "/bbs/**").authenticated()
+        .anyRequest().permitAll()
+      )
+      
+      .formLogin(form -&gt; form
+          .loginPage("/users/login")
+          .loginProcessingUrl("/login")
+          .defaultSuccessUrl("/bbs/chat?page=1")
+          .failureUrl("/users/login?error=1")
+      )
+      
+      .logout(logout -&gt; logout
+          .logoutSuccessUrl("/")
+      )
+      
+      .exceptionHandling(exceptionHandling -&gt; exceptionHandling
+          .accessDeniedHandler(accessDeniedHandler())
+      )
+      
+      .sessionManagement(session -&gt; session
+          .sessionConcurrency(concurrency -&gt; concurrency
+              .maximumSessions(1)
+              .maxSessionsPreventsLogin(true)
+          )
+      );
+      
+    return http.build();
+  }
+}
+</pre>
+
+<pre class="prettyprint">
+package net.java_school.config;
+
+import org.springframework.security.web.context.AbstractSecurityWebApplicationInitializer;
+ 
+public class SecurityWebApplicationInitializer extends AbstractSecurityWebApplicationInitializer {
+
+  @Override
+  protected boolean enableHttpSessionEventPublisher() {
+    return true;
+  }
+}
+</pre>
+
+<p>
+</p>
+
+<p>
+</p>
