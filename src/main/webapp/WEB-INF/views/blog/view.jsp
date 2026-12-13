@@ -10,18 +10,20 @@
 <title>Title</title>
 <meta name="Keywords" content="Keywords"/>
 <meta name="Description" content="Description"/>
+<meta id="app-meta" data-context-path="${pageContext.request.contextPath}"/>
 <%@ include file="../inc/common-meta-links-scripts.jsp"%>
 <script src="<c:url value="/resources/js/commons.js"/>"></script>
 <link rel="stylesheet" href="<c:url value="/resources/css/prettify.css"/>" type="text/css"/>
 <script src="<c:url value="/resources/js/prettify.js"/>"></script>
 <script>
+const contextPath = document.getElementById('app-meta').dataset.contextPath;
 $(document).ready(function() {
 	let slug = "${slug}";
 	if (slug) {
 		if ("${lang}" === "en") slug = slug + "_en";
 		const filename = slug + ".html";
     		// $.get() 메서드를 사용해 html 파일을 가져옵니다.
-		$.get('/resources/docs/' + filename)
+		$.get(`\${contextPath}/resources/docs/\${filename}`)
 			.done(function(htmlData) {
 				// 성공 시 #content-area에 HTML 삽입
 				$('#content-area').html(htmlData);
