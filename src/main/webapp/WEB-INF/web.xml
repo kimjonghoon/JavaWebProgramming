@@ -84,7 +84,7 @@
     <url-pattern>/</url-pattern>
 </servlet-mapping>
 
-<!-- 
+<!-- 에러 페이지 통합
 <error-page>
 	<error-code>404</error-code>
 	<location>/404</location>
