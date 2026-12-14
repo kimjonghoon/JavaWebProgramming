@@ -198,6 +198,7 @@
 
 <!-- Oracle start -->
     <select id="selectListOfComments" parameterType="int" resultType="Comment" databaseId="oracle">
+<!--
         SELECT 
             commentno, 
             articleno, 
@@ -210,6 +211,21 @@
         WHERE 
             articleno = #{articleNo}
         ORDER BY commentno DESC
+-->
+SELECT /*+ INDEX(c idx_comments_article_no) */
+    c.commentno,
+    c.articleno,
+    c.email,
+    NVL(m.name, 'Anonymous') AS name,
+    c.memo,
+    c.regdate
+FROM
+    comments c
+    LEFT JOIN member m ON c.email = m.email
+WHERE
+    c.articleno = #{articleNo}
+ORDER BY
+    c.commentno DESC
     </select>
     	
     <insert id="insertComment" parameterType="Comment" databaseId="oracle">
@@ -218,6 +234,7 @@
     </insert>
     	
     <select id="selectNextOne" parameterType="hashmap" resultType="Article" databaseId="oracle">
+<!--
         SELECT articleno, title
         FROM
             (SELECT rownum r,a.*
@@ -233,9 +250,29 @@
                 ORDER BY articleno) 
             a)
         WHERE r = 1
+-->
+SELECT articleno, title
+FROM (
+    SELECT /*+ INDEX_ASC(a IDX_ARTICLE_BOARD_NO) */
+        a.articleno,
+        a.title
+    FROM article a
+    WHERE a.boardcd = #{boardCd}
+      AND a.articleno &gt; #{articleNo}
+      <if test="search != null and search != ''">
+      AND (
+          a.title LIKE '%' || #{search} || '%'
+          OR CONTAINS(a.content, '{' || REPLACE(#{search}, '}', '') || '}') &gt; 0
+      )
+      </if>
+    ORDER BY a.articleno ASC
+)
+WHERE ROWNUM = 1
+
     </select>
     
     <select id="selectPrevOne" parameterType="hashmap" resultType="Article" databaseId="oracle">
+<!--
         SELECT articleno, title
         FROM
             (SELECT rownum r,a.*
@@ -251,9 +288,28 @@
                 ORDER BY articleno DESC)
                 a)
         WHERE r = 1
+-->
+SELECT articleno, title
+FROM (
+    SELECT /*+ INDEX_ASC(a IDX_ARTICLE_BOARD_NO) */
+        a.articleno,
+        a.title
+    FROM article a
+    WHERE a.boardcd = #{boardCd}
+      AND a.articleno &lt; #{articleNo}
+      <if test="search != null and search != ''">
+      AND (
+          a.title LIKE '%' || #{search} || '%'
+          OR CONTAINS(a.content, '{' || REPLACE(#{search}, '}', '') || '}') &gt; 0
+      )
+      </if>
+    ORDER BY a.articleno DESC
+)
+WHERE ROWNUM = 1
     </select>
     	
     <select id="selectOne" parameterType="int" resultType="Article" databaseId="oracle">
+<!--
         SELECT 
             a.articleno,
             title,
@@ -265,6 +321,20 @@
             article a left join member m on a.email = m.email
         WHERE 
             articleno = #{articleNo}
+-->
+SELECT
+    a.articleno,
+    a.title,
+    a.content,
+    a.email,
+    NVL(m.name, 'Anonymous') AS name,
+    a.regdate
+FROM
+    article a
+    LEFT JOIN member m ON a.email = m.email
+WHERE
+    a.articleno = #{articleNo}
+
     </select>
     
     <insert id="insertOneViews" parameterType="hashmap" databaseId="oracle">
@@ -287,15 +357,28 @@
     </insert>
     
     <select id="selectCountOfArticles" parameterType="hashmap" resultType="int" databaseId="oracle">
+<!--
             SELECT count(*) FROM article 
             WHERE 
                     boardcd = #{boardCd}
                     <if test="search != null and search != ''">
                     AND (title LIKE '%${search}%' 	OR 	DBMS_LOB.INSTR(content, #{search}) > 0)
                     </if>
+-->
+SELECT COUNT(*) 
+FROM article
+WHERE boardcd = #{boardCd}
+<if test="search != null and search != ''">
+AND (
+    title LIKE '%' || #{search} || '%'
+    OR CONTAINS(content, '{' || REPLACE(#{search}, '}', '') || '}') &gt; 0
+)
+</if>
+
     </select>
     
     <select id="selectListOfArticles" parameterType="hashmap" resultType="Article" databaseId="oracle">
+<!--
         SELECT articleno, title, regdate, hit, attachfileNum, commentNum 
         FROM (
             SELECT rownum R,A.* 
@@ -319,6 +402,62 @@
                     ) A
             )
         WHERE R BETWEEN #{start} AND #{end}
+-->
+<!--
+SELECT 
+    B.articleno,
+    B.title,
+    B.regdate,
+    (SELECT COUNT(*) FROM views v WHERE v.articleno = B.articleno) AS hit,
+    (SELECT COUNT(*) FROM attachfile f WHERE f.articleno = B.articleno) AS attachfileNum,
+    (SELECT COUNT(*) FROM comments c WHERE c.articleno = B.articleno) AS commentNum
+FROM (
+    SELECT /*+ INDEX_DESC(a IDX_ARTICLE_BOARD_NO) */
+        ROWNUM AS R,
+        a.articleno,
+        a.title,
+        a.regdate
+    FROM article a
+    WHERE a.boardcd = #{boardCd}
+      <if test="search != null and search != ''">
+      AND (
+          a.title LIKE '%' || #{search} || '%'
+          OR CONTAINS(a.content, '{' || REPLACE(#{search}, '}', '') || '}') &gt; 0
+      )
+      </if>
+      AND ROWNUM &lt;= #{end}
+) B
+WHERE B.R &gt;= #{start}
+-->
+SELECT 
+    B.articleno,
+    B.title,
+    B.regdate,
+    (SELECT COUNT(*) FROM views v WHERE v.articleno = B.articleno) AS hit,
+    (SELECT COUNT(*) FROM attachfile f WHERE f.articleno = B.articleno) AS attachfileNum,
+    (SELECT COUNT(*) FROM comments c WHERE c.articleno = B.articleno) AS commentNum
+FROM (
+    SELECT 
+        ROWNUM AS R,
+        A.*
+    FROM (
+        SELECT /*+ INDEX_DESC(a IDX_ARTICLE_BOARD_NO) */
+            a.articleno,
+            a.title,
+            a.regdate
+        FROM article a
+        WHERE a.boardcd = #{boardCd}
+          <if test="search != null and search != ''">
+          AND (
+              a.title LIKE '%' || #{search} || '%'
+              OR CONTAINS(a.content, '{' || REPLACE(#{search}, '}', '') || '}') &gt; 0
+          )
+          </if>
+        ORDER BY a.articleno DESC
+    ) A
+    WHERE ROWNUM &lt;= #{end}
+) B
+WHERE B.R &gt;= #{start}
     </select>	
 <!-- Oracle end -->	
 </mapper>
