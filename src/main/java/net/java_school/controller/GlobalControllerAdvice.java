@@ -32,7 +32,7 @@ public class GlobalControllerAdvice {
 	//https://mvnrepository.com/artifact/ch.qos.logback/logback-classic
 	@ModelAttribute("logbackVer")
 	public String getLogbackVersion() {
-		return "1.6.3";
+		return "1.6.8";
 	}
 	//https://mvnrepository.com/artifact/com.oracle.database.jdbc/ojdbc11
 	@ModelAttribute("ojdbc11Ver")
@@ -84,12 +84,12 @@ public class GlobalControllerAdvice {
 	//https://mvnrepository.com/artifact/org.hibernate.validator/hibernate-validator
 	@ModelAttribute("hibernateValidatorVer")
 	public String getHivernateValidatorVersion() {
-		return "9.1.6.Final";
+		return "9.2.0.Final";
 	}
 	//https://mvnrepository.com/artifact/org.thymeleaf/thymeleaf-spring6
 	@ModelAttribute("thymeleafSpring6Ver")
 	public String getThymeleafSpring6Version() {
-		return "3.1.5.RELEASE";
+		return "3.1.7.RELEASE";
 	}
 	//https://mvnrepository.com/artifact/org.eclipse.jetty/jetty-maven-plugin
 	@ModelAttribute("jettyMavenPluginVer")
