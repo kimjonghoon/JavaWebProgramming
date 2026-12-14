@@ -38,22 +38,18 @@ $(document).ready(function() {
 					selectRange(this);
 				});
 				//title
-				const title = $(htmlData).find('h1').first().text();
+				const title = $(htmlData).filter('#title').text();
 				$(document).attr('title', title);
-				//Keywords meta tag content value
-				const keywordsArr = $(htmlData).find('em').map(function() {
-					return $(this).text();
-				}).get();
-				if (keywordsArr) {
-					const keywords = keywordsArr.join(',');
-					$('meta[name="Keywords"]').attr('content',keywords);
-				}
-				const description = $(htmlData).find('#description').text();
+				//Keywords
+				const keywords = $(htmlData).filter('#keywords').text().trim();
+				$('meta[name="Keywords"]').attr('content',keywords);
+				//Description
+				const description = $(htmlData).filter('#description').text().trim();
 				$('meta[name="Description"]').attr('content',description);
 				//last modified formatted date
 				const lang = document.documentElement.lang;
 				const locale = (lang == "ko") ? 'ko-KR' : 'en-US';
-				formatTargetDate('#last-modified',locale,'medium');				
+				formatTargetDate('#last-modified',locale,'medium');
 			})
 			.fail(function() {
 				// 실패 시 에러 메시지 출력
