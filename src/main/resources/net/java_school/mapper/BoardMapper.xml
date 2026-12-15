@@ -268,7 +268,6 @@ FROM (
     ORDER BY a.articleno ASC
 )
 WHERE ROWNUM = 1
-
     </select>
     
     <select id="selectPrevOne" parameterType="hashmap" resultType="Article" databaseId="oracle">
@@ -291,7 +290,7 @@ WHERE ROWNUM = 1
 -->
 SELECT articleno, title
 FROM (
-    SELECT /*+ INDEX_ASC(a IDX_ARTICLE_BOARD_NO) */
+    SELECT /*+ INDEX_DESC(a IDX_ARTICLE_BOARD_NO) */
         a.articleno,
         a.title
     FROM article a
@@ -334,7 +333,6 @@ FROM
     LEFT JOIN member m ON a.email = m.email
 WHERE
     a.articleno = #{articleNo}
-
     </select>
     
     <insert id="insertOneViews" parameterType="hashmap" databaseId="oracle">
