@@ -372,7 +372,6 @@ AND (
     OR CONTAINS(content, '{' || REPLACE(#{search}, '}', '') || '}') &gt; 0
 )
 </if>
-
     </select>
     
     <select id="selectListOfArticles" parameterType="hashmap" resultType="Article" databaseId="oracle">

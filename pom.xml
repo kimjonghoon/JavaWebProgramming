@@ -14,6 +14,7 @@
 	<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	<maven.compiler.source>25</maven.compiler.source>
 	<maven.compiler.target>25</maven.compiler.target>
+	<m2e.wtp.activation>false</m2e.wtp.activation>
 </properties>
 
 <dependencyManagement>
