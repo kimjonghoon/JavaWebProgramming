@@ -92,6 +92,7 @@
 
 <!-- MySQL and MariaDB start -->
     <select id="selectListOfComments" parameterType="int" resultType="Comment" databaseId="mysql">
+<!--    
         SELECT 
             commentno, 
             articleno, 
@@ -103,6 +104,18 @@
         WHERE 
             articleno = #{articleNo}
         ORDER BY commentno DESC
+-->
+    SELECT 
+        c.commentno, 
+        c.articleno, 
+        c.email, 
+        IFNULL(m.name, 'Anonymous') AS name, 
+        c.memo, 
+        c.regdate
+    FROM comments c
+    LEFT JOIN member m ON c.email = m.email
+    WHERE c.articleno = #{articleNo}
+    ORDER BY c.commentno DESC        
     </select>
     	
     <insert id="insertComment" parameterType="Comment" databaseId="mysql">
@@ -111,6 +124,7 @@
     </insert>
     	
     <select id="selectNextOne" parameterType="hashmap" resultType="Article" databaseId="mysql">
+<!--    
         SELECT articleno, title 
         FROM article 
         WHERE 
@@ -121,9 +135,20 @@
         </if> 
         ORDER BY articleno
         LIMIT 1
+-->
+SELECT articleno, title
+FROM article
+WHERE boardcd = #{boardCd}
+	AND articleno &gt; #{articleNo}
+	<if test="search != null and search != ''">
+	AND MATCH(title, content) AGAINST(#{search} IN BOOLEAN MODE)
+	</if>
+ORDER BY articleno ASC
+LIMIT 1        
     </select>
     
     <select id="selectPrevOne" parameterType="hashmap" resultType="Article" databaseId="mysql">
+<!--    
         SELECT articleno, title 
         FROM article 
         WHERE 
@@ -134,6 +159,16 @@
         </if> 
         ORDER BY articleno DESC
         LIMIT 1
+-->
+SELECT articleno, title
+FROM article
+WHERE boardcd = #{boardCd}
+	AND articleno &lt; #{articleNo}
+	<if test="search != null and search != ''">
+	AND MATCH(title, content) AGAINST(#{search} IN BOOLEAN MODE)
+	</if>
+ORDER BY articleno DESC
+LIMIT 1        
     </select>
     	
     <select id="selectOne" parameterType="int" resultType="Article" databaseId="mysql">
@@ -167,6 +202,7 @@
     </insert>
     
     <select id="selectListOfArticles" parameterType="hashmap" resultType="Article" databaseId="mysql">
+<!--    
         SELECT 
             a.articleno, a.title, a.regdate,
             count(distinct(v.no)) hit, 
@@ -184,15 +220,46 @@
         GROUP BY a.articleno, title, a.regdate
         ORDER BY articleno DESC
         LIMIT ${offset}, ${rowCount}
+-->
+   SELECT 
+        a.articleno,
+        a.title,
+        a.regdate,
+        (SELECT COUNT(*) FROM views v WHERE v.articleno = a.articleno) AS hit,
+        (SELECT COUNT(*) FROM attachfile f WHERE f.articleno = a.articleno) AS attachFileNum,
+        (SELECT COUNT(*) FROM comments c WHERE c.articleno = a.articleno) AS commentNum
+    FROM (
+        /* 1단계: 커버링 인덱스 또는 FULLTEXT 인덱스로 PK(articleno)만 빠르게 추출 */
+        SELECT articleno
+        FROM article
+        WHERE boardcd = #{boardCd}
+        <if test="search != null and search != ''">
+            AND MATCH(title, content) AGAINST(#{search} IN BOOLEAN MODE)
+        </if>
+        ORDER BY articleno DESC
+        LIMIT #{offset}, #{rowCount}
+    ) sub
+    /* 2단계: 추출된 N건에 대해서만 본 테이블 및 회원 테이블 조인 */
+    INNER JOIN article a ON sub.articleno = a.articleno
+    ORDER BY a.articleno DESC        
     </select>
     
     <select id="selectCountOfArticles" parameterType="hashmap" resultType="int" databaseId="mysql">
+<!--    
         SELECT count(*) FROM article 
         WHERE 
             boardcd = #{boardCd}
             <if test="search != null and search != ''">
             AND (title LIKE '%${search}%' OR content LIKE '%${search}%')
             </if>
+-->
+SELECT COUNT(*) 
+FROM article 
+WHERE 
+    boardcd = #{boardCd}
+    <if test="search != null and search != ''">
+        AND MATCH(title, content) AGAINST(#{search} IN BOOLEAN MODE)
+    </if>
     </select>
 <!-- MySQL and MariaDB end -->
 

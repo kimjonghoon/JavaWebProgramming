@@ -49,7 +49,7 @@ public class AdminController extends Paginator {
 		int totalRecords = userService.getTotalCount(search);
 		PagingNumbers pagingNumbers = this.getPagingNumbers(totalRecords, page, recordsPerPage, pagesPerGroup);
 
-		HashMap<String, String> map = new HashMap<>();
+		HashMap<String, Object> map = new HashMap<>();
 		map.put("search", search);
 		pagingParameterBuilder.applyPaging(map, page, recordsPerPage);
 

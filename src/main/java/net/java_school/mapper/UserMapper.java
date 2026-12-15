@@ -38,6 +38,6 @@ public interface UserMapper {
 
     public void deleteAuthorityOfUser(@Param("email") String email, @Param("authority") String authority);
 
-    public List<User> selectAll(HashMap<String, String> hashmap);
+    public List<User> selectAll(HashMap<String, Object> hashmap);
 
 }

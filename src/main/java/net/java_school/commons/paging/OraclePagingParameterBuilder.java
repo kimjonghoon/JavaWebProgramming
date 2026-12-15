@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 public class OraclePagingParameterBuilder implements PagingParameterBuilder {
 
 	@Override
-	public void applyPaging(Map<String, String> map, int page, int recordsPerPage) {
-		int startRecord = (page -1) * recordsPerPage + 1;
-		int endRecord = page * recordsPerPage;
-		map.put("start", String.valueOf(startRecord));
-		map.put("end", String.valueOf(endRecord));
+	public void applyPaging(Map<String, Object> map, int page, int recordsPerPage) {
+		Integer startRecord = (page -1) * recordsPerPage + 1;
+		Integer endRecord = page * recordsPerPage;
+		map.put("start", startRecord);
+		map.put("end", endRecord);
 	}
 }

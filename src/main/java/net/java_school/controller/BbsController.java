@@ -79,7 +79,7 @@ public class BbsController extends Paginator {
 
 		PagingNumbers pagingNumbers = this.getPagingNumbers(totalRecords, page, recordsPerPage, pagesPerGroup);
 
-		HashMap<String, String> map = new HashMap<>();
+		HashMap<String, Object> map = new HashMap<>();
 
 		map.put("boardCd", boardCd);
 		map.put("search", search);
@@ -164,7 +164,7 @@ public class BbsController extends Paginator {
 
 		PagingNumbers pagingNumbers = this.getPagingNumbers(totalRecords, page, recordsPerPage, pagesPerGroup);
 
-		HashMap<String, String> map = new HashMap<>();
+		HashMap<String, Object> map = new HashMap<>();
 		map.put("boardCd", boardCd);
 		map.put("search", search);
 		pagingParameterBuilder.applyPaging(map, page, recordsPerPage);

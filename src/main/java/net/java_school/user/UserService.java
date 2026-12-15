@@ -31,7 +31,7 @@ public interface UserService {
 
     //회원목록
     @PreAuthorize("hasRole('ADMIN')")
-    public List<User> getAllUser(HashMap<String, String> hashmap);
+    public List<User> getAllUser(HashMap<String, Object> hashmap);
 
     //회원수
     @PreAuthorize("hasRole('ADMIN')")

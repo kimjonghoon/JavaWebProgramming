@@ -35,7 +35,7 @@ public class BoardServiceImpl implements BoardService {
     }
 
     @Override
-    public List<Article> getArticleList(HashMap<String, String> hashmap) {
+    public List<Article> getArticleList(HashMap<String, Object> hashmap) {
         return boardMapper.selectListOfArticles(hashmap);
     }
 

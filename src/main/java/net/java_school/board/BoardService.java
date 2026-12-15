@@ -26,7 +26,7 @@ public interface BoardService {
 
     //목록
     //@PreAuthorize("hasAnyRole('ROLE_ADMIN','ROLE_USER')")
-    public List<Article> getArticleList(HashMap<String, String> hashmap);
+    public List<Article> getArticleList(HashMap<String, Object> hashmap);
 
     //총 레코드 수
     public int getTotalRecord(String boardCd, String search);

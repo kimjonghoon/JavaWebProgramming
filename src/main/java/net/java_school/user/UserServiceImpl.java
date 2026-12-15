@@ -77,7 +77,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<User> getAllUser(HashMap<String, String> hashmap) {
+    public List<User> getAllUser(HashMap<String, Object> hashmap) {
         return userMapper.selectAll(hashmap);
     }
 

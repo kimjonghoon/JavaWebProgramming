@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 public class MySqlPagingParameterBuilder implements PagingParameterBuilder {
 
 	@Override
-	public void applyPaging(Map<String, String> map, int page, int recordsPerPage) {
-		int offset = (page - 1) * recordsPerPage;
-		int rowCount = recordsPerPage;
-		map.put("offset", String.valueOf(offset));
-		map.put("rowCount", String.valueOf(rowCount));
+	public void applyPaging(Map<String, Object> map, int page, int recordsPerPage) {
+		Integer offset = (page - 1) * recordsPerPage;
+		Integer rowCount = recordsPerPage;
+		map.put("offset", offset);
+		map.put("rowCount", rowCount);
 	}
 }
