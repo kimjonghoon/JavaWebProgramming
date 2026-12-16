@@ -572,6 +572,7 @@ $(document).on('click', '#all-comments', function (e) {
     </div>
 </div>
 
+<sec:authorize access="isAuthenticated()">
 <form:form id="addCommentForm" action="${commentsUrl}/${articleNo }" method="post" style="margin: 10px 0;">
     <div id="addComment">
         <textarea id="addComment-ta" name="memo" rows="7" cols="50"></textarea>
@@ -580,7 +581,7 @@ $(document).on('click', '#all-comments', function (e) {
         <input type="submit" value="<spring:message code="new.comments" />" />
     </div>
 </form:form>
-
+</sec:authorize>
 <!--  comments begin -->
 <div id="all-comments">
 </div>

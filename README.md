@@ -16,7 +16,6 @@ Java Web Programming Samples
 
 	GRANT CTXAPP TO JAVA;
 	GRANT EXECUTE ON CTXSYS.CTX_DDL TO JAVA;
-
 	
 	CONNECT java/school
 	
@@ -194,6 +193,15 @@ Java Web Programming Samples
 	insert into board values ('chat','Chat','자유게시판');
 	commit;
 
+	CREATE INDEX idx_article_board_no ON article (boardcd, articleno DESC);
+	CREATE INDEX idx_comments_article_no ON comments (articleno, commentno DESC);
+	CREATE INDEX idx_attachfile_articleno ON attachfile (articleno);
+	--for MySQL
+	CREATE FULLTEXT INDEX idx_article_ft_search ON article (title, content) WITH PARSER ngram; 
+	--for MariaDB
+	--CREATE FULLTEXT INDEX idx_article_ft_search ON article (title, content);
+
+
 ## Have to do
 ### 1.Modify the **UPLOAD_PATH** in WebContants.java
 (e.g. /var/lib/tomcat11/logs/upload/ => C:\Users\john\data\)
@@ -209,7 +217,7 @@ On Linux, the following additional work is required.
 On Linux, the following additional work is required.
 #### 1 Change ownership to the directory where log files are to be created.
 
-> sudo chown -R tomcat.tomcat logs/
+> sudo chown -R tomcat:tomcat logs/
 
 #### 2 You may also need the following:
 
@@ -220,10 +228,9 @@ On Linux, the following additional work is required.
 ### 1. (Current Settings)
 Edit ROOT.xml.(Context file of Tomcat's root application)
 
-> **mvn compile war:inplace**
+> **mvn clean compile war:inplace**
 
 Start Tomcat and visit http://localhost:8080
-(If dependencies change, run $ **mvn clean** first)
 
 ### 2.
 if you want use jetty plugin, run $ **mvn clean jetty:run**. 
