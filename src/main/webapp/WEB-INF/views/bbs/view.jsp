@@ -547,7 +547,9 @@ $(document).on('click', '#all-comments', function (e) {
             <button type="button" title="${prevArticle.articleNo}" class="prev-article"><spring:message code="prev.article" /></button>
         </c:if>        
         <button type="button" class="goList"><spring:message code="list" /></button>
+<sec:authorize access="isAuthenticated()">        
         <button type="button" class="goWrite"><spring:message code="new.article" /></button>
+</sec:authorize>        
     </div>
 </div>
 
@@ -611,7 +613,9 @@ $(document).on('click', '#all-comments', function (e) {
             <button type="button" title="${prevArticle.articleNo}" class="prev-article"><spring:message code="prev.article" /></button>
         </c:if>        
         <button type="button" class="goList"><spring:message code="list" /></button>
+<sec:authorize access="isAuthenticated()">        
         <button type="button" class="goWrite"><spring:message code="new.article" /></button>
+</sec:authorize>        
     </div>
 </div>
 
@@ -682,7 +686,9 @@ pageContext.setAttribute("writeDate", df.format((java.util.Date) writeDate));
 </div>
 
 <div id="list-menu">
+<sec:authorize access="isAuthenticated()">
     <button type="button" class="goWrite"><spring:message code="new.article" /></button>
+</sec:authorize>        
 </div>
 <form id="searchForm" action="${bbsUrl}/${boardCd }" method="get">
     <input type="hidden" name="page" value="1" />
