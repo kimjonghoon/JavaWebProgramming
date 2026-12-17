@@ -15,12 +15,13 @@ This post is designed to practice JSTL core tags, including forEach, if, choose,
          pageEncoding="UTF-8"%&gt;
 <strong>&lt;%@ page import="java.util.List"%&gt;</strong>
 <strong>&lt;%@ taglib prefix="c" uri="jakarta.tags.core"%&gt;</strong>
-
 </pre>
 
 <pre class="prettyprint">
+&lt;%
 List&lt;String&gt; fruits = List.of("Apple", "Banana", "Cherry", "Durian", "Elderberry", "Feijoa", "Grape");
 pageContext.setAttribute("fruits", fruits);
+%&gt;
 </pre>
 
 <pre class="prettyprint">
