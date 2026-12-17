@@ -19,11 +19,6 @@
 <context:component-scan base-package="net.java_school.controller,
 	net.java_school.board,net.java_school.user,net.java_school.commons.paging"/>
 	
-<!-- 
-<bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">
-	<property name="defaultErrorView" value="error"/>
-</bean> -->
-
 <mvc:interceptors>
 	<bean id="localeChangeInterceptor" class="org.springframework.web.servlet.i18n.LocaleChangeInterceptor">
 		<property name="paramName" value="lang"/>

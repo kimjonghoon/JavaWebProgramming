@@ -489,7 +489,7 @@
 	}
 	.screen-header {
 		font-size: 0.85em;
-		font-style: "Liberation Mono", Courier, monospace;
+		font-family: "Liberation Mono", Courier, monospace;
 		padding: 0.2em;
 		display: block;
 		color: black;
