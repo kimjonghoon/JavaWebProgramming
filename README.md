@@ -199,7 +199,7 @@ Java Web Programming Samples
 	--for MySQL
 	CREATE FULLTEXT INDEX idx_article_ft_search ON article (title, content) WITH PARSER ngram; 
 	--for MariaDB
-	--CREATE FULLTEXT INDEX idx_article_ft_search ON article (title, content);
+	CREATE FULLTEXT INDEX idx_article_ft_search ON article (title, content);
 
 
 ## Have to do
