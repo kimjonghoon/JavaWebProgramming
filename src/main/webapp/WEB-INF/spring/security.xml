@@ -26,7 +26,7 @@
 			authentication-success-handler-ref="customAuthenticationSuccessHandler"
 			authentication-failure-url="/users/login?error=1" />
 
-		<logout logout-success-url="/users/login"
+		<logout logout-success-url="/"
 			invalidate-session="true" />
 
 		<session-management>
